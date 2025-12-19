@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Shopping List 🛒</title>
+<style>
+  /* -----------------------
+     Basic — Mobile first
+     ----------------------- */
+  :root{
+    --bg: #fff7ff;
+    --card: #ffffff;
+    --accent: #ff7aa2;
+    --accent-2:#ffd166;
+    --muted: #6b7280;
+    --good: #8bd37d;
+    --danger: #ff6b6b;
+    --glass: rgba(255,255,255,0.6);
+    --radius: 16px;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(255,122,162,0.08), transparent 20%),
+      radial-gradient(circle at 90% 90%, rgba(255,209,102,0.06), transparent 20%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    color:#0f172a;
+  }
+
+  /* App container */
+  .app {
+    max-width:420px;
+    margin:18px auto;
+    padding:16px;
+  }
+
+  header {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+  }
+
+  .title {
+    font-size:20px;
+    font-weight:700;
+    background:linear-gradient(90deg,#ff7aa2,#ffd166);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .subtitle {
+    font-size:12px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+
+  /* Card for the icon buttons */
+  .card {
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow: 0 6px 18px rgba(12,21,34,0.06);
+    padding:12px;
+    margin-bottom:12px;
+  }
+
+  /* Icon picker (top area) */
+  .icon-grid {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+  }
+
+  .icon-btn {
+    width:72px;
+    height:72px;
+    border-radius:14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), var(--glass));
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border:2px solid rgba(15,23,42,0.04);
+    font-size:28px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow: 0 6px 14px rgba(12,21,34,0.04);
+  }
+  .icon-btn:active{
+    transform:translateY(2px) scale(.99);
+  }
+  .icon-label{
+    font-size:12px;
+    margin-top:6px;
+    color:#153243;
+    font-weight:600;
+  }
+
+  /* Shopping list area */
+  .list {
+    margin-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .item {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,255,0.7));
+    border:1px solid rgba(12,21,34,0.05);
+    transition:transform .12s ease, opacity .12s ease, background .12s ease;
+  }
+
+  .emoji {
+    font-size:36px;
+    width:56px;
+    height:56px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(250,250,250,0.4));
+    box-shadow: 0 6px 12px rgba(12,21,34,0.04);
+  }
+  .name {
+    font-weight:700;
+    font-size:16px;
+  }
+  .meta {
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  /* Bought state */
+  .item.bought {
+    filter:grayscale(60%);
+    opacity:0.6;
+    transform:translateX(6px);
+  }
+  .check-btn {
+    width:48px;
+    height:36px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+  }
+  .check-btn.not { background: linear-gradient(90deg,#fff,#fff); border:1px dashed rgba(12,21,34,0.06); }
+  .check-btn.yes { background: linear-gradient(90deg,#d4f8dd,#b6f0b9); border:1px solid rgba(12,21,34,0.06); }
+
+  /* Clear button area */
+  .bottom-bar {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+  }
+
+  .clear-btn {
+    flex:1;
+    background:linear-gradient(90deg, #fff, #fff);
+    border-radius:12px;
+    padding:12px;
+    font-weight:700;
+    border:2px solid rgba(255,107,107,0.16);
+    color:var(--danger);
+    cursor:pointer;
+  }
+
+  .progress {
+    font-size:13px;
+    color:var(--muted);
+    padding:8px 12px;
+    border-radius:12px;
+    background:linear-gradient(90deg, rgba(16,24,40,0.02), rgba(16,24,40,0.01));
+  }
+
+  /* Tiny add animation */
+  @keyframes popIn {
+    0% { transform:scale(.8); opacity:0; }
+    60% { transform:scale(1.06); opacity:1;}
+    100% { transform:scale(1); }
+  }
+  .item.added {
+    animation: popIn .32s ease;
+  }
+
+  /* Small screens adjustments */
+  @media(min-width:420px){
+    .app { margin-top:28px; }
+    .icon-btn { width:78px; height:78px; font-size:30px; }
+  }
+
+  /* Accessibility focus */
+  .icon-btn:focus, .clear-btn:focus, .check-btn:focus {
+    outline:3px solid rgba(255,122,162,0.16);
+    outline-offset:3px;
+  }
+
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Mini shopping list for kids">
+    <header>
+      <div>
+        <div class="title">My Shopping List 🛒</div>
+        <div class="subtitle">Tap icons to add items. Tap item to mark bought.</div>
+      </div>
+    </header>
+
+    <!-- Icon picker -->
+    <section class="card" aria-label="Add items">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>Choose an item</strong>
+        <small style="color:var(--muted)">No typing — just tap</small>
+      </div>
+
+      <div class="icon-grid" id="iconGrid" aria-hidden="false">
+        <!-- Icon buttons are generated by JavaScript for clear code; sample fallback below -->
+        <!-- Buttons will be inserted here -->
+      </div>
+    </section>
+
+    <!-- Shopping list -->
+    <section class="card" aria-label="Shopping list">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <strong>Your list</strong>
+        <div id="progress" class="progress">0 of 0 items bought</div>
+      </div>
+
+      <div class="list" id="listArea" aria-live="polite">
+        <!-- List items go here -->
+      </div>
+
+      <div class="bottom-bar" style="margin-top:12px">
+        <button id="clearBtn" class="clear-btn" title="Clear all items">Clear List</button>
+      </div>
+    </section>
+
+    <small style="display:block;margin-top:10px;color:var(--muted);text-align:center">
+      Works offline — saved in your browser.
+    </small>
+  </div>
+
+<script>
+/* Mini Shopping List — Vanilla JS
+   - Everything stored in localStorage (no backend)
+   - No typing: items added by tapping emojis
+*/
+
+/* ----------- Data & Settings ----------- */
+const STORAGE_KEY = 'mini-shopping-list-v1';
+
+// Predefined items (icon + label)
+const PRESET_ITEMS = [
+  {icon:'🍎', name:'Apple'},
+  {icon:'🥛', name:'Milk'},
+  {icon:'🍞', name:'Bread'},
+  {icon:'🧃', name:'Juice'},
+  {icon:'🍪', name:'Biscuit'},
+  {icon:'🧼', name:'Soap'},
+  {icon:'🧃', name:'Drink'},
+  {icon:'🧁', name:'Cake'},
+  {icon:'🥚', name:'Eggs'},
+  {icon:'🧀', name:'Cheese'}
+];
+
+// State: array of {id, icon, name, bought}
+let items = [];
+
+/* ----------- Helper: Save / Load ----------- */
+function saveItems(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch(e){
+    console.error("Failed to save:", e);
+  }
+}
+
+function loadItems(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) items = JSON.parse(raw);
+    else items = [];
+  } catch(e){
+    console.error("Failed to load:", e);
+    items = [];
+  }
+}
+
+/* ----------- Helper: sound (WebAudio) ----------- */
+function playBeep(type='soft'){
+  // small beep using WebAudio, safe in browsers
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = (type === 'soft') ? 'sine' : 'triangle';
+    o.frequency.value = (type === 'soft') ? 880 : 520;
+    g.gain.value = 0.05;
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start();
+    setTimeout(()=> { o.stop(); ctx.close(); }, 120);
+  }catch(e){
+    // not critical if sound fails
+    console.warn('Audio not supported', e);
+  }
+}
+
+/* ----------- DOM references ----------- */
+const iconGrid = document.getElementById('iconGrid');
+const listArea = document.getElementById('listArea');
+const clearBtn = document.getElementById('clearBtn');
+const progressEl = document.getElementById('progress');
+
+/* ----------- Render Icon Buttons (no typing) ----------- */
+function renderIconButtons(){
+  iconGrid.innerHTML = '';
+  PRESET_ITEMS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'icon-btn';
+    btn.setAttribute('aria-label', 'Add ' + p.name);
+    btn.innerHTML = `
+      <div class="emoji" aria-hidden="true">${p.icon}</div>
+      <div class="icon-label">${p.name}</div>
+    `;
+    btn.addEventListener('click', ()=> addItem(p.icon, p.name));
+    // allow keyboard/touch
+    btn.addEventListener('keydown', (e) => { if(e.key === 'Enter') addItem(p.icon,p.name); });
+    iconGrid.appendChild(btn);
+  });
+}
+
+/* ----------- Add Item ----------- */
+function addItem(icon, name){
+  const entry = {
+    id: Date.now() + Math.floor(Math.random()*1000),
+    icon, name,
+    bought: false
+  };
+  items.unshift(entry); // new at top
+  saveItems();
+  renderList(true);
+  playBeep('soft'); // fun little sound
+}
+
+/* ----------- Toggle Bought ----------- */
+function toggleBought(id){
+  const it = items.find(x=>x.id===id);
+  if(!it) return;
+  it.bought = !it.bought;
+  saveItems();
+  renderList();
+  playBeep(it.bought ? 'triangle' : 'soft');
+}
+
+/* ----------- Clear List ----------- */
+function clearList(){
+  if(items.length===0) return;
+  // Simple confirm for safety
+  if(!confirm('Remove all items from the list?')) return;
+  items = [];
+  saveItems();
+  renderList();
+}
+
+/* ----------- Render the shopping list ----------- */
+function renderList(justAdded=false){
+  listArea.innerHTML = '';
+  if(items.length === 0){
+    const empty = document.createElement('div');
+    empty.style.textAlign = 'center';
+    empty.style.color = 'var(--muted)';
+    empty.style.padding = '18px 6px';
+    empty.textContent = 'No items yet — tap an icon above to add!';
+    listArea.appendChild(empty);
+  } else {
+    items.forEach((it, idx) => {
+      const row = document.createElement('div');
+      row.className = 'item' + (it.bought ? ' bought':'');
+
+      // small animation if just added (only for the newest)
+      if(justAdded && idx === 0) row.classList.add('added');
+
+      // emoji and name
+      row.innerHTML = `
+        <div class="emoji" aria-hidden="true">${it.icon}</div>
+        <div>
+          <div class="name">${it.name}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">Tap to mark bought</div>
+        </div>
+        <div class="meta">
+          <div class="check-btn ${it.bought ? 'yes' : 'not'}" role="button" tabindex="0" aria-pressed="${it.bought}">
+            ${it.bought ? '✔️' : '☐'}
+          </div>
+        </div>
+      `;
+
+      // clicking the whole item toggles bought
+      row.addEventListener('click', (e)=> {
+        // prevent double-trigger if check-btn handled it
+        toggleBought(it.id);
+      });
+
+      // but check-btn also accessible
+      const cb = row.querySelector('.check-btn');
+      cb.addEventListener('click', (ev)=> {
+        ev.stopPropagation();
+        toggleBought(it.id);
+      });
+      cb.addEventListener('keydown', (ev) => {
+        if(ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleBought(it.id); }
+      });
+
+      listArea.appendChild(row);
+    });
+  }
+  updateProgress();
+}
+
+/* ----------- Progress text ----------- */
+function updateProgress(){
+  const total = items.length;
+  const bought = items.filter(x=>x.bought).length;
+  progressEl.textContent = `${bought} of ${total} items bought ${ total>0 && bought===total ? '🎉' : '' }`;
+}
+
+/* ----------- Init ----------- */
+function init(){
+  renderIconButtons();
+  loadItems();
+  renderList();
+
+  clearBtn.addEventListener('click', clearList);
+
+  // Save on page unload (just extra safety)
+  window.addEventListener('beforeunload', saveItems);
+}
+
+// run
+init();
+
+</script>
+</body>
+</html>
